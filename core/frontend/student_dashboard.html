@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Student Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary:#6366f1;
+  --secondary:#22c55e;
+  --bg:#0f172a;
+  --glass:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.15);
+  --text:#e5e7eb;
+}
+
+*{box-sizing:border-box}
+
+body{
+  font-family:'Orbitron',sans-serif;
+  margin:0;
+  padding:30px 20px 80px;
+  background:var(--bg);
+  color:var(--text);
+}
+
+h2{
+  text-align:center;
+  color:var(--primary);
+  margin:40px 0 25px
+}
+
+.container{
+  max-width:1000px;
+  margin:auto
+}
+
+.session-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:22px
+}
+
+.session-card{
+  background:linear-gradient(145deg,#6366f1,#4f46e5);
+  padding:22px;
+  border-radius:20px;
+  box-shadow:0 20px 45px rgba(0,0,0,.45)
+}
+
+.join-btn{
+  width:100%;
+  margin-top:12px;
+  padding:12px;
+  border-radius:14px;
+  background:var(--secondary);
+  border:none;
+  font-weight:bold;
+  cursor:pointer
+}
+
+/* AI BOX */
+.ai-box{
+  max-width:850px;
+  margin:auto;
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border-radius:22px;
+  padding:22px
+}
+
+.chat-area{
+  min-height:220px;
+  max-height:350px;
+  overflow-y:auto;
+  margin-bottom:14px
+}
+
+/* CHAT BUBBLES — FIXED */
+.chat-bubble{
+  max-width:75%;
+  padding:16px 18px;
+  border-radius:18px;
+  margin-bottom:16px;
+  animation:fade .3s ease;
+  line-height:1.7;
+  font-size:14px;
+  white-space:pre-wrap;      /* 🔥 FIX */
+  word-wrap:break-word;
+  overflow-wrap:break-word;
+}
+
+.user{
+  background:var(--primary);
+  color:#fff;
+  margin-left:auto
+}
+
+.ai{
+  background:#fff;
+  color:#020617
+}
+
+/* THINKING ANIMATION */
+.thinking::after{
+  content:' .';
+  animation:dots 1.4s steps(3,end) infinite
+}
+
+@keyframes dots{
+  0%{content:' .'}
+  33%{content:' ..'}
+  66%{content:' ...'}
+}
+
+.ai-controls{
+  display:flex;
+  gap:12px
+}
+
+.ai-controls input,
+.ai-controls select,
+.ai-controls button{
+  padding:12px;
+  border-radius:14px;
+  border:none;
+  font-family:inherit
+}
+
+.ai-controls input{
+  flex:2
+}
+
+.ai-controls select{
+  flex:1
+}
+
+.ai-controls button{
+  background:var(--secondary);
+  font-weight:bold;
+  cursor:pointer
+}
+
+#logoutBtn{
+  position:fixed;
+  top:20px;
+  right:20px;
+  padding:10px 16px;
+  border-radius:14px;
+  background:#ef4444;
+  color:#fff;
+  border:none;
+  font-weight:bold;
+  cursor:pointer
+}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<button id="logoutBtn">Logout</button>
+
+<h2> Daily Learning Sessions</h2>
+
+<div class="container">
+  <div id="sessionList" class="session-list">
+    <p>Loading sessions...</p>
+  </div>
+</div>
+
+<h2>🤖 AI Assistant</h2>
+
+<div class="ai-box">
+  <div id="chatArea" class="chat-area"></div>
+
+  <div class="ai-controls">
+    <input id="questionInput" placeholder="Ask your question..." />
+    <select id="topicSelect"></select>
+    <button id="askBtn">Ask AI</button>
+  </div>
+</div>
+
+<script>
+/* ELEMENTS */
+const chatArea = document.getElementById("chatArea");
+const topicSelect = document.getElementById("topicSelect");
+const askBtn = document.getElementById("askBtn");
+const questionInput = document.getElementById("questionInput");
+
+/* LOAD SESSIONS + TOPICS */
+function loadSessions(){
+  fetch("/sessions/")
+    .then(r=>r.json())
+    .then(data=>{
+      const list=document.getElementById("sessionList");
+      list.innerHTML="";
+      topicSelect.innerHTML="";
+
+      if(!data || data.length===0){
+        list.innerHTML="<p>No sessions available.</p>";
+        return;
+      }
+
+      const topicsSet=new Set();
+
+      data.forEach(s=>{
+        list.innerHTML+=`
+          <div class="session-card">
+            <h3>${s.course}</h3>
+            <p><b>Teacher:</b> ${s.teacher}</p>
+            <p><b>Date:</b> ${s.date}</p>
+            <p><b>Topics:</b> ${s.topics}</p>
+          </div>`;
+        s.topics.split(",").forEach(t=>topicsSet.add(t.trim()));
+      });
+
+      topicsSet.forEach(t=>{
+        topicSelect.innerHTML+=`<option>${t}</option>`;
+      });
+    })
+    .catch(()=>{
+      document.getElementById("sessionList").innerHTML=
+        "<p style='color:red;'>Failed to load sessions.</p>";
+    });
+}
+loadSessions();
+
+/* CHAT HELPERS */
+function addBubble(text,type,extra=""){
+  const b=document.createElement("div");
+  b.className=`chat-bubble ${type} ${extra}`;
+  b.innerText=text;
+  chatArea.appendChild(b);
+  b.scrollIntoView({behavior:"smooth"});
+  return b;
+}
+
+/* FIXED TYPING EFFECT */
+function typeText(el,text){
+  el.innerText="";
+  let i=0;
+  const interval=setInterval(()=>{
+    el.innerText+=text.charAt(i);
+    el.scrollIntoView({behavior:"smooth",block:"end"});
+    i++;
+    if(i>=text.length)clearInterval(interval);
+  },20);
+}
+
+/* ASK AI */
+askBtn.onclick=()=>{
+  const q=questionInput.value.trim();
+  const topic=topicSelect.value;
+  if(!q)return;
+
+  askBtn.disabled=true;
+  addBubble(q,"user");
+
+  const thinking=addBubble("AI is thinking","ai","thinking");
+
+  fetch("/api/ai-explain/",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question:q,topic})
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    thinking.remove();
+    const ai=addBubble("", "ai");
+    typeText(ai, d.answer || "No answer found.");
+  })
+  .catch(()=>{
+    thinking.innerText="AI failed 😕";
+  })
+  .finally(()=>{
+    askBtn.disabled=false;
+    questionInput.value="";
+  });
+};
+
+/* LOGOUT */
+logoutBtn.onclick=()=>{
+  localStorage.clear();
+  location.href="/";
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+
+    <style>
+        /* Import Orbitron font */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap');
+
+        /* Body and background particles */
+        body {
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            background: #0f172a;
+            color: #e5e7eb;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-repeat: repeat;
+            z-index: 0;
+        }
+
+        body::before {
+            background-image: radial-gradient(circle, rgba(79,70,229,0.4) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBG1 20s linear infinite;
+        }
+
+        body::after {
+            background-image: radial-gradient(circle, rgba(34,197,94,0.3) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: moveBG2 25s linear infinite reverse;
+        }
+
+        @keyframes moveBG1 {
+            0% { transform: translate(0,0); }
+            100% { transform: translate(50px,50px); }
+        }
+
+        @keyframes moveBG2 {
+            0% { transform: translate(0,0); }
+            100% { transform: translate(-50px,-50px); }
+        }
+
+        /* Page header */
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #4f46e5;
+            font-size: 36px;
+            letter-spacing: 1px;
+        }
+
+        /* Grid for dashboard cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Dashboard cards */
+        .card {
+            background: rgba(79,70,229,0.85);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.1);
+            animation: cardPop 0.8s ease forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 50px rgba(79,70,229,0.6);
+        }
+
+        .card h2 {
+            font-size: 42px;
+            margin: 0;
+            color: #e5e7eb;
+        }
+
+        .card p {
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes cardPop {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Section title */
+        h2 {
+            color: #4f46e5;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Session form */
+        .session-form {
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 25px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(34,197,94,0.1);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border: 2px solid rgba(79,70,229,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Inputs, selects, textarea */
+        .session-form select,
+        .session-form textarea {
+            flex: 1 1 48%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            font-size: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            resize: none;
+        }
+
+        .session-form textarea {
+            flex-basis: 100%;
+            height: 100px;
+        }
+
+        .session-form select:focus,
+        .session-form textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 12px rgba(99,102,241,0.5);
+        }
+
+        /* Button styling */
+        .session-form button {
+            flex-basis: 100%;
+            padding: 14px;
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-form button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(79,70,229,0.5);
+        }
+
+        /* Message text */
+        #msg {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 12px;
+            color: #22c55e;
+        }
+
+        /* Logout button */
+        #logoutBtn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        #logoutBtn::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 300%;
+            height: 300%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: transform 0.5s ease;
+            z-index: 0;
+        }
+
+        #logoutBtn:hover::before {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        #logoutBtn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(239,68,68,0.5);
+        }
+    </style>
+</head>
+
+<body>
+
+<h1> Admin Dashboard</h1>
+
+<div class="grid">
+    <div class="card">
+        <h2>{{ total_users }}</h2>
+        <p>Total Users</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ teachers }}</h2>
+        <p>Teachers</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ students }}</h2>
+        <p>Students</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ total_sessions }}</h2>
+        <p>Daily Sessions</p>
+    </div>
+</div>
+
+<h2>➕ Create Daily Session</h2>
+
+<div class="session-form">
+    <select id="course">
+        <option value="">Select Course</option>
+    </select>
+
+    <select id="teacher">
+        <option value="">Select Teacher</option>
+    </select>
+
+    <textarea id="topics" placeholder="Enter topics..."></textarea>
+
+    <button onclick="createSession()">Create Session</button>
+
+    <p id="msg"></p>
+</div>
+
+<button id="logoutBtn">Logout</button>
+
+<h2>Manage Courses, Teachers &amp; Students</h2>
+
+<div class="session-form" style="display:block; max-width:1000px;">
+    <p id="recordsMsg"></p>
+
+    <h3>Courses</h3>
+    <div id="coursesList">Loading courses...</div>
+
+    <h3>Teachers</h3>
+    <div id="teachersList">Loading teachers...</div>
+
+    <h3>Students</h3>
+    <div id="studentsList">Loading students...</div>
+</div>
+
+<script>
+const token = localStorage.getItem("access");
+
+/* Load Courses */
+fetch("/api/courses/")
+.then(res => res.json())
+.then(data => {
+    const courseSelect = document.getElementById("course");
+    data.forEach(c => {
+        courseSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+    });
+});
+
+/* Load Teachers */
+fetch("/api/teachers/")
+.then(res => res.json())
+.then(data => {
+    const teacherSelect = document.getElementById("teacher");
+    data.forEach(t => {
+        teacherSelect.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+    });
+});
+
+/* Create Session */
+function createSession() {
+    fetch("/api/create-session/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+            course_id: document.getElementById("course").value,
+            teacher_id: document.getElementById("teacher").value,
+            topics: document.getElementById("topics").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message || data.error;
+    });
+}
+
+const recordsMsg = document.getElementById("recordsMsg");
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function loadAdminRecords() {
+    try {
+        const response = await fetch("/api/admin/records/", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load records. Check Admin login.");
+        }
+
+        const data = await response.json();
+
+        renderRecords("coursesList", data.courses, "course");
+        renderRecords("teachersList", data.teachers, "teacher");
+        renderRecords("studentsList", data.students, "student");
+    } catch (error) {
+        recordsMsg.textContent = error.message;
+    }
+}
+
+function renderRecords(containerId, records, type) {
+    const container = document.getElementById(containerId);
+
+    if (!records.length) {
+        container.textContent = "No records found.";
+        return;
+    }
+
+    container.innerHTML = records.map(record => {
+        const name = record.name || record.username;
+        const active = record.active;
+
+        return `
+            <div style="
+                display:flex; flex-wrap:wrap; gap:10px;
+                justify-content:space-between; align-items:center;
+                padding:12px; margin:10px 0;
+                background:rgba(15,23,42,.85);
+                border-radius:10px;
+            ">
+                <span>
+                    <strong>${escapeHTML(name)}</strong>
+                    ${type === "course" && record.department
+                        ? " — " + escapeHTML(record.department) : ""}
+                    ${type === "student" && record.roll_number
+                        ? " — Roll: " + escapeHTML(record.roll_number) : ""}
+                    <br>
+                    <small>${active ? "Active" : "Inactive"}</small>
+                </span>
+
+                <span>
+                    <button
+                        onclick="manageRecord('${type}', ${record.id},
+                            '${active ? "deactivate" : "activate"}')">
+                        ${active ? "Revoke Access" : "Restore Access"}
+                    </button>
+
+                    <button
+                        style="background:#ef4444;color:white;padding:8px;border:0;border-radius:6px;"
+                        onclick="manageRecord('${type}', ${record.id}, 'delete')">
+                        Delete
+                    </button>
+                </span>
+            </div>
+        `;
+    }).join("");
+}
+
+async function manageRecord(type, id, action) {
+    const warning = action === "delete"
+        ? "Permanently delete this record? Related academic records may also be deleted."
+        : action === "deactivate"
+            ? "Revoke access to this record?"
+            : "Restore access to this record?";
+
+    if (!confirm(warning)) return;
+
+    try {
+        const response = await fetch("/api/admin/manage-record/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({ type, id, action })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Operation failed.");
+        }
+
+        recordsMsg.textContent = data.message;
+        await loadAdminRecords();
+    } catch (error) {
+        recordsMsg.textContent = error.message;
+    }
+}
+
+loadAdminRecords();
+
+/* Logout */
+document.getElementById("logoutBtn").addEventListener("click", function() {
+    localStorage.removeItem("access");
+    localStorage.removeItem("user_type");
+    window.location.href = "/";
+});
+</script>
+
+</body>
+</html>
